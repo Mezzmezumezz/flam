@@ -1,0 +1,563 @@
+/* ============================================ */
+/* VARIABLES Y RESET                            */
+/* ============================================ */
+:root {
+    --color-fondo: #000000;
+    --color-azul-suave: #4a90d9;
+    --color-azul-brillante: #6ec3f4;
+    --color-azul-oscuro: #1a3a5c;
+    --color-azul-neon: #00d4ff;
+    --color-texto: #e8f4fc;
+    --color-texto-suave: rgba(232, 244, 252, 0.7);
+    --color-borde: rgba(74, 144, 217, 0.3);
+    --sombra-suave: 0 4px 30px rgba(0, 212, 255, 0.1);
+    --sombra-brillante: 0 0 40px rgba(0, 212, 255, 0.2);
+    --transicion-suave: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --transicion-lenta: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-fondo);
+    font-family: 'Montserrat', sans-serif;
+    color: var(--color-texto);
+    touch-action: pan-y;
+}
+
+/* ============================================ */
+/* CANVAS DE PARTÍCULAS                         */
+/* ============================================ */
+#particles-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* ============================================ */
+/* PANTALLAS                                    */
+/* ============================================ */
+.pantalla {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.pantalla.activa {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ============================================ */
+/* PANTALLA DE INICIO                           */
+/* ============================================ */
+.contenido-portada {
+    text-align: center;
+    padding: 2rem;
+    max-width: 90vw;
+    animation: fadeInUp 1s ease-out;
+}
+
+.linea-ornamental {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-azul-brillante), transparent);
+    margin: 1.5rem auto;
+    opacity: 0.6;
+}
+
+.decoracion-superior .linea-ornamental {
+    margin-bottom: 2rem;
+}
+
+.decoracion-inferior .linea-ornamental {
+    margin-top: 2rem;
+}
+
+.titulo-principal {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 8vw, 3.5rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--color-texto);
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 30px rgba(74, 144, 217, 0.3);
+}
+
+.corazon {
+    display: inline-block;
+    animation: latido 2s ease-in-out infinite;
+}
+
+.subtitulo {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(0.9rem, 3vw, 1.2rem);
+    font-weight: 200;
+    color: var(--color-texto-suave);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-top: 1rem;
+}
+
+.btn-comenzar {
+    margin-top: 3rem;
+    padding: 1rem 2.5rem;
+    background: transparent;
+    border: 1px solid var(--color-borde);
+    border-radius: 50px;
+    color: var(--color-azul-brillante);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transicion-suave);
+    backdrop-filter: blur(10px);
+}
+
+.btn-comenzar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.1), transparent);
+    transition: left 0.6s ease;
+}
+
+.btn-comenzar:hover::before,
+.btn-comenzar:active::before {
+    left: 100%;
+}
+
+.btn-comenzar:hover,
+.btn-comenzar:active {
+    border-color: var(--color-azul-brillante);
+    box-shadow: var(--sombra-brillante);
+    transform: translateY(-2px);
+}
+
+.btn-flecha {
+    display: inline-block;
+    margin-left: 0.5rem;
+    transition: transform 0.3s ease;
+}
+
+.btn-comenzar:hover .btn-flecha,
+.btn-comenzar:active .btn-flecha {
+    transform: translateX(5px);
+}
+
+/* ============================================ */
+/* ÁLBUM - CARRUSEL                             */
+/* ============================================ */
+#pantalla-album {
+    padding: 0;
+    overflow: hidden;
+}
+
+.progreso-contenedor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.05);
+    z-index: 10;
+}
+
+.progreso-barra {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-azul-oscuro), var(--color-azul-brillante));
+    transition: width 0.5s ease;
+    box-shadow: 0 0 10px var(--color-azul-brillante);
+}
+
+.carrusel-contenedor {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* ============================================ */
+/* SLIDE INDIVIDUAL                             */
+/* ============================================ */
+.carrusel-slide {
+    position: absolute;
+    width: 90%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: translateX(100px) scale(0.9);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+}
+
+.carrusel-slide.activo {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    pointer-events: all;
+}
+
+.carrusel-slide.anterior {
+    opacity: 0;
+    transform: translateX(-100px) scale(0.9);
+}
+
+/* ============================================ */
+/* FOTO WRAPPER (CONTENEDOR CLICKEABLE)         */
+/* ============================================ */
+.foto-wrapper {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    position: relative;
+}
+
+/* Hint visual */
+.foto-wrapper::after {
+    content: '👆 Toca para ver el mensaje';
+    position: absolute;
+    bottom: -35px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    color: var(--color-texto-suave);
+    opacity: 0.5;
+    white-space: nowrap;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+/* ============================================ */
+/* IMAGEN CONTENEDOR (ESTADO NORMAL)            */
+/* ============================================ */
+.imagen-contenedor {
+    width: 100%;
+    aspect-ratio: 3/4;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 
+                0 0 30px rgba(74, 144, 217, 0.1);
+    border: 1px solid rgba(74, 144, 217, 0.15);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    flex-shrink: 0;
+}
+
+.imagen-contenedor img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.8s ease;
+    pointer-events: none;
+}
+
+.carrusel-slide.activo .imagen-contenedor img {
+    animation: imagenEntrada 0.8s ease-out;
+}
+
+/* ============================================ */
+/* MENSAJE (ESTADO NORMAL - OCULTO)             */
+/* ============================================ */
+.mensaje-foto {
+    width: 100%;
+    text-align: center;
+    padding: 0 1rem;
+    margin-top: 1.5rem;
+    max-width: 100%;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    transform: translateY(30px);
+    pointer-events: none;
+}
+
+.mensaje-foto p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 4vw, 1.5rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--color-texto-suave);
+    line-height: 1.6;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* ============================================ */
+/* ESTADO EXPANDIDO (foto clickeada)            */
+/* ============================================ */
+
+/* Cuando el slide tiene clase expandido: la foto se encoge */
+.carrusel-slide.expandido .imagen-contenedor {
+    width: 75%;
+    transform: translateY(-20px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3), 
+                0 0 20px rgba(74, 144, 217, 0.08);
+}
+
+/* El mensaje aparece */
+.carrusel-slide.expandido .mensaje-foto {
+    opacity: 1;
+    transform: translateY(0);
+    margin-top: 1rem;
+    margin-bottom: 2rem;
+    pointer-events: all;
+}
+
+/* El hint desaparece */
+.carrusel-slide.expandido .foto-wrapper::after {
+    opacity: 0;
+}
+
+/* ============================================ */
+/* FLECHAS DE NAVEGACIÓN                        */
+/* ============================================ */
+.flecha {
+    position: absolute;
+    top: 40%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(74, 144, 217, 0.2);
+    border-radius: 50%;
+    color: var(--color-azul-brillante);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all var(--transicion-suave);
+    backdrop-filter: blur(10px);
+}
+
+.flecha svg {
+    width: 20px;
+    height: 20px;
+}
+
+.flecha:hover,
+.flecha:active {
+    background: rgba(74, 144, 217, 0.2);
+    border-color: var(--color-azul-brillante);
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+}
+
+.flecha-izquierda {
+    left: 10px;
+}
+
+.flecha-derecha {
+    right: 10px;
+}
+
+.flecha.oculta {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Flechas atenuadas cuando hay foto expandida */
+.flecha.deshabilitada {
+    opacity: 0.2;
+    pointer-events: none;
+}
+
+/* ============================================ */
+/* INDICADORES (DOTS)                           */
+/* ============================================ */
+.indicadores {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 10;
+    transition: opacity 0.3s ease;
+}
+
+.indicadores.deshabilitados {
+    opacity: 0.2;
+    pointer-events: none;
+}
+
+.indicador {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(74, 144, 217, 0.3);
+    border: none;
+    cursor: pointer;
+    transition: all var(--transicion-suave);
+}
+
+.indicador.activo {
+    background: var(--color-azul-brillante);
+    box-shadow: 0 0 10px var(--color-azul-brillante);
+    transform: scale(1.3);
+}
+
+/* ============================================ */
+/* MENSAJE FINAL                                */
+/* ============================================ */
+.mensaje-final {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.8s ease;
+}
+
+.mensaje-final.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.mensaje-final-contenido {
+    text-align: center;
+    padding: 2rem;
+    animation: fadeInUp 1s ease-out;
+}
+
+.mensaje-final-texto {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 6vw, 2.5rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--color-texto);
+    line-height: 1.8;
+    text-shadow: 0 0 40px rgba(74, 144, 217, 0.4);
+}
+
+/* ============================================ */
+/* ANIMACIONES                                  */
+/* ============================================ */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes latido {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.15);
+    }
+}
+
+@keyframes imagenEntrada {
+    from {
+        opacity: 0;
+        transform: scale(1.1);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ============================================ */
+/* RESPONSIVE - PC                              */
+/* ============================================ */
+@media (min-width: 768px) {
+    .carrusel-slide {
+        max-width: 450px;
+    }
+
+    .flecha {
+        width: 50px;
+        height: 50px;
+        top: 40%;
+    }
+
+    .flecha-izquierda {
+        left: 5%;
+    }
+
+    .flecha-derecha {
+        right: 5%;
+    }
+
+    .imagen-contenedor {
+        aspect-ratio: 4/5;
+    }
+
+    .carrusel-slide.expandido .imagen-contenedor {
+        width: 70%;
+    }
+}
+
+/* ============================================ */
+/* ORIENTACIÓN HORIZONTAL                       */
+/* ============================================ */
+@media (max-height: 500px) and (orientation: landscape) {
+    .carrusel-slide {
+        flex-direction: row;
+        gap: 2rem;
+        max-width: 90%;
+    }
+
+    .imagen-contenedor {
+        width: 40%;
+        aspect-ratio: 3/4;
+    }
+
+    .mensaje-foto {
+        margin-top: 0;
+        text-align: left;
+        flex: 1;
+    }
+}
