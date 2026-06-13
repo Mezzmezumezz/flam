@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para mi flancita :3</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- ============================================ -->
+    <!-- CANVAS DE PARTÍCULAS (FONDO ANIMADO)         -->
+    <!-- ============================================ -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- ============================================ -->
+    <!-- PANTALLA INICIAL (PORTADA)                   -->
+    <!-- ============================================ -->
+    <section id="pantalla-inicio" class="pantalla activa">
+        <div class="contenido-portada">
+            <div class="decoracion-superior">
+                <div class="linea-ornamental"></div>
+            </div>
+            
+            <h1 class="titulo-principal">Para mi flancita :3</h1>
+            
+            <p class="subtitulo">Pa uste mi bella dama</p>
+            
+            <div class="decoracion-inferior">
+                <div class="linea-ornamental"></div>
+            </div>
+            
+            <button id="btn-comenzar" class="btn-comenzar">
+                <span class="btn-texto">Comenzar</span>
+                <span class="btn-flecha">→</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- ÁLBUM INTERACTIVO (CARRUSEL)                 -->
+    <!-- ============================================ -->
+    <section id="pantalla-album" class="pantalla">
+        <!-- Barra de progreso -->
+        <div class="progreso-contenedor">
+            <div class="progreso-barra" id="progreso-barra"></div>
+        </div>
+
+        <!-- Contenedor del carrusel -->
+        <div class="carrusel-contenedor" id="carrusel">
+            <!-- Los slides se generan dinámicamente desde JS -->
+        </div>
+
+        <!-- Flechas de navegación -->
+        <button class="flecha flecha-izquierda" id="flecha-izq" aria-label="Foto anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+        <button class="flecha flecha-derecha" id="flecha-der" aria-label="Siguiente foto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>
+
+        <!-- Indicadores (dots) -->
+        <div class="indicadores" id="indicadores"></div>
+
+        <!-- Mensaje especial en la última foto -->
+        <div class="mensaje-final" id="mensaje-final">
+            <div class="mensaje-final-contenido">
+                <div class="linea-ornamental"></div>
+                <p class="mensaje-final-texto">
+                    Eres lo más bonito<br>que me ha pasado<br>en la fokin vida<br>te quiero demasiado linda <3
+                </p>
+                <div class="linea-ornamental"></div>
+            </div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
